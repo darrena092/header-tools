@@ -7,6 +7,7 @@ import AppHeader from './components/AppHeader';
 import AppFooter from './components/AppFooter';
 import BackupPanel from './components/BackupPanel';
 import PermissionNotice from './components/PermissionNotice';
+import ReviewNotice from './components/ReviewNotice';
 import RuleList from './components/RuleList';
 import WhatsNewNotice from './components/WhatsNewNotice';
 import WhatsNewPanel from './components/WhatsNewPanel';
@@ -41,6 +42,7 @@ const App: React.FC = () => {
           <>
             <PermissionNotice />
             <WhatsNewNotice onOpen={() => setView('whats-new')} />
+            <ReviewNotice />
             <RuleList />
           </>
         )}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Box, Button, Paper, Typography } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import ReviewActions from './ReviewActions';
+import { isFirefox } from '../review';
 import { releases } from '../whatsNew';
 
 interface WhatsNewPanelProps {
@@ -31,6 +33,14 @@ const WhatsNewPanel: React.FC<WhatsNewPanelProps> = ({ onBack }) => (
         </Box>
       </Paper>
     ))}
+    {isFirefox() && (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, px: 0.5 }}>
+        <Typography variant="body2" color="text.secondary">
+          If HeaderTools is useful to you, a review on Mozilla Add-ons helps other people find it.
+        </Typography>
+        <ReviewActions />
+      </Box>
+    )}
   </Box>
 );
 

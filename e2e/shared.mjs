@@ -71,6 +71,19 @@ const rule = (ctx, overrides) => ({
   ...overrides,
 });
 
+/**
+ * Puts the extension in the state of someone a week in with a working rule,
+ * which is when a review may be asked for, and opens the popup.
+ */
+export async function openPopupAWeekIn(ctx) {
+  await saveRules(ctx, [rule(ctx, { headers: [{ name: 'x-in-use', value: 'yes' }] })], { expectToken: 'x-in-use' });
+  await ctx.browser.run(`${API}
+    await api.storage.local.remove('reviewAskDone');
+    await api.storage.local.set({ usingSince: Date.now() - 8 * 24 * 60 * 60 * 1000 });`);
+  await ctx.browser.openPopup();
+  await pageSays(ctx, 'Test rule');
+}
+
 export function defineSharedTests(test, ctx) {
   test('a new install opens on the rules with no update notice or badge', options, async () => {
     await ctx.browser.openPopup();
@@ -79,10 +92,11 @@ export function defineSharedTests(test, ctx) {
     const state = await ctx.browser.run(`${API} return {
       notice: document.body.innerText.includes('was updated to'),
       badge: await api.action.getBadgeText({}),
-      kofi: [...document.querySelectorAll('footer a')].map((link) => link.href),
+      reviewAsk: document.body.innerText.includes('Finding HeaderTools useful?'),
+      kofi: [...document.querySelectorAll('footer a')].some((link) => link.href === 'https://ko-fi.com/darrena092'),
     };`);
 
-    assert.deepEqual(state, { notice: false, badge: '', kofi: ['https://ko-fi.com/darrena092'] });
+    assert.deepEqual(state, { notice: false, badge: '', reviewAsk: false, kofi: true });
   });
 
   test('sets request headers on page loads and fetches, replacing an existing header', options, async () => {

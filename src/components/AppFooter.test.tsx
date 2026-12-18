@@ -49,4 +49,22 @@ describe('AppFooter', () => {
 
     expect(onBackup).toHaveBeenCalledOnce();
   });
+
+  test('links to the review page on Mozilla Add-ons when running in Firefox', () => {
+    stubBrowser({ firefox: true });
+
+    render(<AppFooter onWhatsNew={() => {}} onBackup={() => {}} />);
+
+    const link = screen.getByRole('link', { name: 'Rate' });
+    expect(link.getAttribute('href')).toBe('https://addons.mozilla.org/firefox/addon/headertools/reviews/');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  test('has no review link in other browsers, where there is no store listing', () => {
+    stubBrowser({ firefox: false });
+
+    render(<AppFooter onWhatsNew={() => {}} onBackup={() => {}} />);
+
+    expect(screen.queryByRole('link', { name: 'Rate' })).toBeNull();
+  });
 });
