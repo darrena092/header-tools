@@ -64,6 +64,8 @@ test('after the update the popup lists the old rules, keeps site access and anno
     notice: document.body.innerText.includes('HeaderTools was updated to'),
     badge: await browser.action.getBadgeText({}),
     enabled: [...document.querySelectorAll('input[aria-label="Rule enabled"]')].map((input) => input.checked),
+    reviewAsk: document.body.innerText.includes('Finding HeaderTools useful?'),
+    reviewClockStarted: typeof (await browser.storage.local.get('usingSince')).usingSince === 'number',
   };`);
 
   assert.deepEqual(state, {
@@ -73,6 +75,8 @@ test('after the update the popup lists the old rules, keeps site access and anno
     notice: true,
     badge: 'NEW',
     enabled: [true, true],
+    reviewAsk: false,
+    reviewClockStarted: true,
   });
 });
 

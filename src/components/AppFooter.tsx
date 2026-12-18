@@ -1,6 +1,8 @@
 import React from 'react';
 import { Box, Link, Typography } from '@mui/material';
 import LocalCafeOutlinedIcon from '@mui/icons-material/LocalCafeOutlined';
+import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
+import { REVIEW_URL, isFirefox, markReviewAskDone } from '../review';
 
 const KOFI_URL = 'https://ko-fi.com/darrena092';
 
@@ -36,6 +38,21 @@ const AppFooter: React.FC<AppFooterProps> = ({ onWhatsNew, onBackup }) => {
         Import / export
       </Link>
       <Box sx={{ flexGrow: 1 }} />
+      {isFirefox() && (
+        <Link
+          href={REVIEW_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="caption"
+          underline="hover"
+          title="Review HeaderTools on Mozilla Add-ons"
+          onClick={markReviewAskDone}
+          sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25, mr: 0.75 }}
+        >
+          <StarBorderRoundedIcon aria-hidden sx={{ fontSize: 16 }} />
+          Rate
+        </Link>
+      )}
       <Link
         href={KOFI_URL}
         target="_blank"

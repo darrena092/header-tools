@@ -1,11 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import { handleInstalled } from './install.js';
 
-function fakeBrowser(version = '2.0.0') {
-  const state = { stored: {}, badge: undefined };
+function fakeBrowser(version = '2.0.0', stored = {}) {
+  const state = { stored: { ...stored }, badge: undefined };
   const api = {
     runtime: { getManifest: () => ({ version }) },
-    storage: { local: { set: async (values) => Object.assign(state.stored, values) } },
+    storage: {
+      local: {
+        get: async () => ({ ...state.stored }),
+        set: async (values) => Object.assign(state.stored, values),
+      },
+    },
     action: { setBadgeText: async ({ text }) => { state.badge = text; } },
   };
   return { api, state };
@@ -17,7 +22,7 @@ describe('handleInstalled', () => {
 
     await handleInstalled(api, { reason: 'install' });
 
-    expect(state.stored).toEqual({ seenVersion: '2.0.0' });
+    expect(state.stored.seenVersion).toBe('2.0.0');
     expect(state.badge).toBeUndefined();
   });
 
@@ -34,7 +39,7 @@ describe('handleInstalled', () => {
 
     await handleInstalled(api, { reason: 'update' });
 
-    expect(state.stored).toEqual({});
+    expect(state.stored.seenVersion).toBeUndefined();
   });
 
   test('an update to a version with no release notes shows no badge', async () => {
@@ -51,5 +56,29 @@ describe('handleInstalled', () => {
     await handleInstalled(api, { reason: 'browser_update' });
 
     expect(state).toEqual({ stored: {}, badge: undefined });
+  });
+
+  test('notes when a new install began, so a review is not asked for too soon', async () => {
+    const { api, state } = fakeBrowser();
+
+    await handleInstalled(api, { reason: 'install' }, undefined, 5000);
+
+    expect(state.stored.usingSince).toBe(5000);
+  });
+
+  test('starts the same clock at the update for someone coming from version 1', async () => {
+    const { api, state } = fakeBrowser();
+
+    await handleInstalled(api, { reason: 'update' }, undefined, 5000);
+
+    expect(state.stored.usingSince).toBe(5000);
+  });
+
+  test('does not restart that clock on later updates', async () => {
+    const { api, state } = fakeBrowser('2.0.0', { usingSince: 1000 });
+
+    await handleInstalled(api, { reason: 'update' }, undefined, 5000);
+
+    expect(state.stored.usingSince).toBe(1000);
   });
 });
