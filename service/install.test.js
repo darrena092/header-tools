@@ -47,7 +47,7 @@ describe('handleInstalled', () => {
 
     await handleInstalled(api, { reason: 'update' }, [{ version: '2.0.0', changes: ['Something'] }]);
 
-    expect(state.badge).toBeUndefined();
+    expect(state.badge).not.toBe('NEW');
   });
 
   test('a browser update announces nothing', async () => {
@@ -80,5 +80,22 @@ describe('handleInstalled', () => {
     await handleInstalled(api, { reason: 'update' }, undefined, 5000);
 
     expect(state.stored.usingSince).toBe(1000);
+  });
+
+  test('reloading a version that has already been seen shows no badge, since the popup will announce nothing', async () => {
+    const { api, state } = fakeBrowser('2.0.0', { seenVersion: '2.0.0' });
+
+    await handleInstalled(api, { reason: 'update' });
+
+    expect(state.badge).not.toBe('NEW');
+  });
+
+  test('reloading a version that has already been seen clears a badge left over from before', async () => {
+    const { api, state } = fakeBrowser('2.0.0', { seenVersion: '2.0.0' });
+    state.badge = 'NEW';
+
+    await handleInstalled(api, { reason: 'update' });
+
+    expect(state.badge).toBe('');
   });
 });

@@ -93,3 +93,16 @@ test('reading the release notes clears the notice and the badge for good', optio
 
   assert.deepEqual(state, { notice: false, badge: '' });
 });
+
+test('reloading the same version afterwards brings back neither the badge nor the notice', options, async () => {
+  await ctx.browser.install(unpackExtension());
+  await ctx.browser.openPopup();
+  await pageSays(ctx, 'Saved in v1');
+
+  const state = await ctx.browser.run(`return {
+    notice: document.body.innerText.includes('was updated to'),
+    badge: await browser.action.getBadgeText({}),
+  };`);
+
+  assert.deepEqual(state, { notice: false, badge: '' });
+});

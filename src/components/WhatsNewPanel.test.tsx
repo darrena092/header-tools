@@ -47,4 +47,14 @@ describe('WhatsNewPanel', () => {
 
     expect(screen.queryByRole('link', { name: 'Leave a review' })).toBeNull();
   });
+
+  test('clears the NEW badge as soon as the release notes are opened, however they were reached', async () => {
+    const state = stubBrowser({ version: '2.0.0' });
+    state.badge = 'NEW';
+
+    render(<WhatsNewPanel onBack={() => {}} />);
+
+    expect(state.badge).toBe('');
+    expect(state.stored.seenVersion).toBe('2.0.0');
+  });
 });

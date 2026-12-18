@@ -70,4 +70,24 @@ describe('WhatsNewNotice', () => {
     expect(state.stored.seenVersion).toBe('2.0.0');
     expect(state.badge).toBe('');
   });
+
+  test('clears the NEW badge the moment the release notes are opened from it', async () => {
+    const state = stubBrowser({ stored: {}, version: '2.0.0' });
+    state.badge = 'NEW';
+    render(<WhatsNewNotice onOpen={() => {}} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: "See what's new" }));
+
+    expect(state.badge).toBe('');
+  });
+
+  test('clears a NEW badge that has nothing to announce behind it', async () => {
+    const state = stubBrowser({ stored: { seenVersion: '2.0.0' }, version: '2.0.0' });
+    state.badge = 'NEW';
+
+    render(<WhatsNewNotice onOpen={() => {}} />);
+
+    await settle();
+    expect(state.badge).toBe('');
+  });
 });

@@ -255,4 +255,29 @@ export function defineSharedTests(test, ctx) {
     assert.equal(seen.onPageLoad['x-header-tools'], token, 'the imported rule applies');
     assert.equal(seen.onPageLoad['x-existing'], 'yes', 'the existing rule is kept');
   });
+
+  test('the NEW badge goes as soon as the release notes are opened, even from the footer', options, async () => {
+    await ctx.browser.openPopup();
+    await ctx.browser.run(`${API}
+      await api.storage.local.remove('seenVersion');
+      await api.action.setBadgeText({ text: 'NEW' });`);
+    await ctx.browser.openPopup();
+    await pageSays(ctx, 'HeaderTools was updated to');
+
+    await clickText(ctx, "What's new");
+    await pageSays(ctx, 'Version 2.0.0');
+
+    assert.equal(await ctx.browser.run(`${API} return api.action.getBadgeText({});`), '');
+  });
+
+  test('a NEW badge with no update notice behind it is cleared when the popup opens', options, async () => {
+    await ctx.browser.openPopup();
+    await ctx.browser.run(`${API}
+      await api.storage.local.set({ seenVersion: api.runtime.getManifest().version });
+      await api.action.setBadgeText({ text: 'NEW' });`);
+
+    await ctx.browser.openPopup();
+
+    await waitFor(ctx, `${API} return (await api.action.getBadgeText({})) === '';`);
+  });
 }

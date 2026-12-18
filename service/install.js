@@ -20,7 +20,12 @@ export async function handleInstalled(api, { reason }, notes = releases, now = D
   if (reason === 'install') {
     // Nothing is new to someone who has only just installed.
     await api.storage.local.set({ seenVersion: version });
-  } else if (reason === 'update' && notes.some((release) => release.version === version)) {
-    await api.action.setBadgeText({ text: 'NEW' });
+  } else if (reason === 'update') {
+    // Show the badge only when the popup will show its update notice, which is
+    // what clears it. Reloading a version that has been seen is also reported
+    // as an update, and must not leave a badge nothing can remove.
+    const { seenVersion } = await api.storage.local.get('seenVersion');
+    const hasNews = seenVersion !== version && notes.some((release) => release.version === version);
+    await api.action.setBadgeText({ text: hasNews ? 'NEW' : '' });
   }
 }

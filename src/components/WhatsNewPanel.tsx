@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Button, Paper, Typography } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import ReviewActions from './ReviewActions';
 import { isFirefox } from '../review';
-import { releases } from '../whatsNew';
+import { markVersionSeen, releases } from '../whatsNew';
 
 interface WhatsNewPanelProps {
   onBack: () => void;
 }
 
-const WhatsNewPanel: React.FC<WhatsNewPanelProps> = ({ onBack }) => (
+const WhatsNewPanel: React.FC<WhatsNewPanelProps> = ({ onBack }) => {
+  // Reading the notes is what the NEW badge asks for, whichever link led here.
+  useEffect(markVersionSeen, []);
+
+  return (
   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <Typography component="h2" sx={{ fontSize: 15, fontWeight: 700, flexGrow: 1 }}>
@@ -42,6 +46,7 @@ const WhatsNewPanel: React.FC<WhatsNewPanelProps> = ({ onBack }) => (
       </Box>
     )}
   </Box>
-);
+  );
+};
 
 export default WhatsNewPanel;

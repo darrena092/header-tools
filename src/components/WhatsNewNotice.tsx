@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Button, IconButton } from '@mui/material';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { releases } from '../whatsNew';
+import { markVersionSeen, releases } from '../whatsNew';
 
 interface WhatsNewNoticeProps {
   onOpen: () => void;
@@ -15,7 +15,13 @@ const WhatsNewNotice: React.FC<WhatsNewNoticeProps> = ({ onOpen }) => {
 
   useEffect(() => {
     chrome.storage.local.get(['seenVersion']).then(({ seenVersion }) => {
-      setVisible(seenVersion !== version && releases.some((release) => release.version === version));
+      const hasNews = seenVersion !== version && releases.some((release) => release.version === version);
+      setVisible(hasNews);
+      if (!hasNews) {
+        // The badge only makes sense alongside this notice. Without it there
+        // would be nothing to click to make the badge go away.
+        chrome.action.setBadgeText({ text: '' });
+      }
     });
   }, [version]);
 
@@ -25,8 +31,7 @@ const WhatsNewNotice: React.FC<WhatsNewNoticeProps> = ({ onOpen }) => {
 
   const markSeen = () => {
     setVisible(false);
-    chrome.storage.local.set({ seenVersion: version });
-    chrome.action.setBadgeText({ text: '' });
+    markVersionSeen();
   };
 
   return (
