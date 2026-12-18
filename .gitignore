@@ -21,3 +21,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# packaged extension
+/dist
+
+# browsers downloaded for the end-to-end tests
+/.browsers
