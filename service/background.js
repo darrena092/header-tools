@@ -1,46 +1,26 @@
-// Preload rules, as the Chrome extension API doesn't support blocking operations.
-let cachedRules = [];
+import { handleInstalled } from './install.js';
+import { createRuleSync } from './sync.js';
 
-function updateCachedRules() {
-  chrome.storage.local.get(['rules'], function(result) {
-    if (result.rules) {
-      cachedRules = result.rules;
-    }
-  });
-}
+// Firefox exposes the promise-based API as `browser`; Chrome's `chrome` is
+// promise-based under Manifest V3.
+const api = globalThis.browser ?? globalThis.chrome;
 
-updateCachedRules();
+const syncRules = createRuleSync(api);
 
-chrome.storage.onChanged.addListener((changes, namespace) => {
-  if (namespace === 'local' && changes.rules) {
-    updateCachedRules();
+// The browser applies the installed rules itself, so this script only needs to
+// run when the saved rules may have changed.
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && (changes.rules || changes.paused)) {
+    syncRules();
   }
 });
 
-// Cross browser support
-const extraInfoSpec = ["blocking", "requestHeaders"];
-if (typeof browser === "undefined") {
-    // Detect Chrome and add extraHeaders.
-    extraInfoSpec.push("extraHeaders");
-}
+// On install and, importantly, on update: this is what carries the rules of
+// people upgrading from version 1 over to the new mechanism.
+api.runtime.onInstalled.addListener((details) => {
+  syncRules();
+  handleInstalled(api, details);
+});
 
-chrome.webRequest.onBeforeSendHeaders.addListener(
-  (details) => {
-    cachedRules.forEach(rule => {
-      if (rule.domains.some(domain => new RegExp(domain).test(details.url))) {
-        rule.headers.forEach(header => {
-          const headerIndex = details.requestHeaders.findIndex(h => h.name.toLowerCase() === header.name.toLowerCase());
-          if (headerIndex > -1) {
-            details.requestHeaders[headerIndex].value = header.value;
-          } else {
-            details.requestHeaders.push({ name: header.name, value: header.value });
-          }
-        });
-      }
-    });
-
-    return { requestHeaders: details.requestHeaders };
-  },
-  { urls: ["<all_urls>"] },
-  extraInfoSpec
-);
+// A browser update can change which patterns are supported.
+api.runtime.onStartup.addListener(() => syncRules());
